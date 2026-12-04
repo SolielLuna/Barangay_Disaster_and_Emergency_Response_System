@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import {
+  LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio,
+  Megaphone, Phone, Users, Menu, X, ShieldCheck,
+} from 'lucide-react'
+import { navItems, currentAlert, ALERT_LEVELS } from '../data/mockData.js'
+
+const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users }
+
+export default function Layout() {
+  const [open, setOpen] = useState(false)
+  const location = useLocation()
+  const level = ALERT_LEVELS[currentAlert.level]
+  const current = navItems.find((n) => n.to === location.pathname)
+
+  return (
+    <div className="app">
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
+
+      <aside className={`sidebar ${open ? 'sidebar--open' : ''}`}>
+        <div className="brand">
+          <ShieldCheck size={28} />
+          <div>
+            <strong>BantayBarangay</strong>
+            <span>Disaster &amp; Emergency Response</span>
+          </div>
+          <button className="icon-btn sidebar__close" onClick={() => setOpen(false)} aria-label="Close menu">
+            <X size={20} />
+          </button>
+        </div>
+
+        <nav className="nav">
+          {navItems.map((item) => {
+            const Icon = icons[item.icon]
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) => `nav__link ${isActive ? 'nav__link--active' : ''}`}
+                onClick={() => setOpen(false)}
+              >
+                <Icon size={19} />
+                {item.label}
+              </NavLink>
+            )
+          })}
+        </nav>
+
+        <div className="sidebar__foot">Demo version. All data is sample data.</div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
+            <Menu size={22} />
+          </button>
+          <h2 className="topbar__title">{current ? current.label : 'BantayBarangay'}</h2>
+          <span className="level-chip" style={{ background: level.color }}>
+            Alert: {level.label}
+          </span>
+          <div className="avatar" title="Demo user">DU</div>
+        </header>
+
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
