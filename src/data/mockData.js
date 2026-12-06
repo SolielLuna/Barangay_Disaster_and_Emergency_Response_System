@@ -36,10 +36,10 @@ export const announcements = [
 ]
 
 export const shelters = [
-  { id: 1, name: 'Barangay Covered Court', capacity: 200, occupancy: 64 },
-  { id: 2, name: 'Elementary School Gym',  capacity: 350, occupancy: 301 },
-  { id: 3, name: 'Parish Hall',            capacity: 120, occupancy: 120 },
-  { id: 4, name: 'Day Care Center',        capacity: 60,  occupancy: 12 },
+  { id: 1, name: 'Barangay Covered Court', address: 'Main Road, Purok 2',        capacity: 200, occupancy: 64,  lat: 10.3172, lng: 123.8871 },
+  { id: 2, name: 'Elementary School Gym',  address: 'School Street, Purok 4',    capacity: 350, occupancy: 301, lat: 10.3139, lng: 123.8902 },
+  { id: 3, name: 'Parish Hall',            address: 'Church Road, Sitio Centro', capacity: 120, occupancy: 120, lat: 10.3121, lng: 123.8849 },
+  { id: 4, name: 'Day Care Center',        address: 'Upper Purok 5',             capacity: 60,  occupancy: 12,  lat: 10.3185, lng: 123.8923 },
 ]
 
 export function shelterStatus(s) {

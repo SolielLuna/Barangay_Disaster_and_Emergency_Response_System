@@ -2,13 +2,14 @@ import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import MapPage from './pages/MapPage.jsx'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/map" element={<Placeholder title="Evacuation Map" phase={2} />} />
+        <Route path="/map" element={<MapPage />} />
         <Route path="/report" element={<Placeholder title="Report a Hazard" phase={3} />} />
         <Route path="/incidents" element={<Placeholder title="Incidents" phase={3} />} />
         <Route path="/tracking" element={<Placeholder title="Live Tracking" phase={4} />} />
