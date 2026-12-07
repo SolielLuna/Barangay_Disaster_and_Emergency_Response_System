@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polyline, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { LocateFixed, MousePointerClick, Footprints, X } from 'lucide-react'
 import { shelters, shelterStatus } from '../data/mockData.js'
-import { MAP_CENTER, SEVERITY_COLORS, hazardZones, mapIncidents, responders } from '../data/mapData.js'
+import { MAP_CENTER, SEVERITY_COLORS, hazardZones, responders } from '../data/mapData.js'
+import { useIncidents } from '../context/IncidentsContext.jsx'
 import './MapPage.css'
 
 // Simple colored circle markers (avoids Leaflet's default image icon problem in Vite).
@@ -58,6 +60,16 @@ export default function MapPage() {
   const [picking, setPicking] = useState(false)
   const [route, setRoute] = useState(null)
   const [routing, setRouting] = useState(false)
+  const { incidents } = useIncidents()
+  const [params] = useSearchParams()
+
+  // Opened from a report or the incident list: fly to that incident.
+  useEffect(() => {
+    const ref = params.get('focus')
+    const found = ref && incidents.find((i) => i.ref === ref)
+    if (found) setFlyTarget([found.lat, found.lng])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params])
 
   const toggle = (key) => setFilters((f) => ({ ...f, [key]: !f[key] }))
 
@@ -182,13 +194,14 @@ export default function MapPage() {
             })}
 
           {filters.incidents &&
-            mapIncidents.map((i) => (
+            incidents.map((i) => (
               <Marker key={i.ref} position={[i.lat, i.lng]} icon={pin('#d62839', '!')}>
                 <Popup>
                   <div className="pop">
                     <h4>{i.type}</h4>
                     <p>{i.ref}</p>
                     <p>Status: {i.status}</p>
+                    <p>Urgency: {i.urgency}</p>
                   </div>
                 </Popup>
               </Marker>

@@ -3,6 +3,8 @@ import Layout from './components/Layout.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import MapPage from './pages/MapPage.jsx'
+import ReportPage from './pages/ReportPage.jsx'
+import IncidentsPage from './pages/IncidentsPage.jsx'
 
 export default function App() {
   return (
@@ -10,8 +12,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/map" element={<MapPage />} />
-        <Route path="/report" element={<Placeholder title="Report a Hazard" phase={3} />} />
-        <Route path="/incidents" element={<Placeholder title="Incidents" phase={3} />} />
+        <Route path="/report" element={<ReportPage />} />
+        <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/tracking" element={<Placeholder title="Live Tracking" phase={4} />} />
         <Route path="/alerts" element={<Placeholder title="Alerts & Broadcasts" phase={6} />} />
         <Route path="/contacts" element={<Placeholder title="Emergency Contacts" phase={6} />} />

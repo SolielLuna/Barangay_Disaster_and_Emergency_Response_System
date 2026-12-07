@@ -1,14 +1,25 @@
 import { Link } from 'react-router-dom'
 import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, Phone } from 'lucide-react'
 import {
-  ALERT_LEVELS, currentAlert, stats, recentIncidents,
+  ALERT_LEVELS, currentAlert, stats,
   announcements, shelters, shelterStatus,
 } from '../data/mockData.js'
+import { useIncidents } from '../context/IncidentsContext.jsx'
+import { timeAgo } from '../utils/time.js'
 
 const statIcons = { active: Siren, resp: UserRoundCheck, shelters: Home, resolved: CircleCheck }
 
 export default function Dashboard() {
   const level = ALERT_LEVELS[currentAlert.level]
+  const { incidents } = useIncidents()
+  const activeCount = incidents.filter((i) => i.status !== 'Resolved').length
+  const awaiting = incidents.filter((i) => i.status === 'Reported').length
+  const resolvedCount = incidents.filter((i) => i.status === 'Resolved').length
+  const liveStats = stats.map((s) =>
+    s.id === 'active' ? { ...s, value: activeCount, hint: `${awaiting} awaiting verification` }
+    : s.id === 'resolved' ? { ...s, value: resolvedCount, hint: 'Total (demo)' }
+    : s
+  )
 
   return (
     <div className="stack">
@@ -32,7 +43,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid-4">
-        {stats.map((s) => {
+        {liveStats.map((s) => {
           const Icon = statIcons[s.id]
           return (
             <div key={s.id} className={`card stat stat--${s.tone}`}>
@@ -96,10 +107,10 @@ export default function Dashboard() {
                 <tr><th>Reference</th><th>Type</th><th>Location</th><th>Status</th></tr>
               </thead>
               <tbody>
-                {recentIncidents.map((i) => (
+                {incidents.slice(0, 5).map((i) => (
                   <tr key={i.ref}>
                     <td className="mono">{i.ref}</td>
-                    <td>{i.type}<small>{i.time}</small></td>
+                    <td>{i.type}<small>{timeAgo(i.createdAt)}</small></td>
                     <td>{i.place}</td>
                     <td><span className={`status status--${i.status.replace(' ', '').toLowerCase()}`}>{i.status}</span></td>
                   </tr>
