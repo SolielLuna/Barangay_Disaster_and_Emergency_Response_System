@@ -49,14 +49,15 @@ export function shelterStatus(s) {
   return { label: 'Available', tone: 'green', pct: Math.round(pct) }
 }
 
-// Navigation. Phase 5 will filter this list by user role.
+// Navigation. `perm` is the permission needed to see the item (see auth/permissions.js).
 export const navItems = [
-  { to: '/',          label: 'Dashboard',          icon: 'LayoutDashboard' },
-  { to: '/map',       label: 'Evacuation Map',     icon: 'Map' },
-  { to: '/report',    label: 'Report Hazard',      icon: 'TriangleAlert' },
-  { to: '/incidents', label: 'Incidents',          icon: 'ClipboardList' },
-  { to: '/tracking',  label: 'Live Tracking',      icon: 'Radio' },
-  { to: '/alerts',    label: 'Alerts',             icon: 'Megaphone' },
-  { to: '/contacts',  label: 'Emergency Contacts', icon: 'Phone' },
-  { to: '/users',     label: 'Users',              icon: 'Users' },
+  { to: '/',             label: 'Dashboard',            icon: 'LayoutDashboard', perm: null },
+  { to: '/map',          label: 'Evacuation Map',       icon: 'Map',             perm: 'useMap' },
+  { to: '/report',       label: 'Report Hazard',        icon: 'TriangleAlert',   perm: 'submitReport' },
+  { to: '/incidents',    label: 'Incidents',            icon: 'ClipboardList',   perm: null },
+  { to: '/tracking',     label: 'Live Tracking',        icon: 'Radio',           perm: null },
+  { to: '/alerts',       label: 'Alerts',               icon: 'Megaphone',       perm: 'viewAlerts' },
+  { to: '/contacts',     label: 'Emergency Contacts',   icon: 'Phone',           perm: 'viewContacts' },
+  { to: '/instructions', label: 'Emergency Instructions', icon: 'BookOpen',      perm: 'viewInstructions' },
+  { to: '/users',        label: 'Users',                icon: 'Users',           perm: 'manageUsers' },
 ]

@@ -5,6 +5,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { LocateFixed, Send, CircleCheck, X } from 'lucide-react'
 import { useIncidents } from '../context/IncidentsContext.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { HAZARD_TYPES, URGENCY_LEVELS } from '../data/incidentsSeed.js'
 import { MAP_CENTER } from '../data/mapData.js'
 import './Reports.css'
@@ -53,6 +54,7 @@ function resizeImage(file, max = 800) {
 
 export default function ReportPage() {
   const { addIncident } = useIncidents()
+  const { user } = useAuth()
   const [type, setType] = useState('')
   const [urgency, setUrgency] = useState('Medium')
   const [description, setDescription] = useState('')
@@ -124,6 +126,7 @@ export default function ReportPage() {
       lat: pos[0],
       lng: pos[1],
       photo,
+      reportedBy: user.id,
       place: landmark.trim() || `Pinned location (${pos[0].toFixed(4)}, ${pos[1].toFixed(4)})`,
     })
     setSubmitted(incident)

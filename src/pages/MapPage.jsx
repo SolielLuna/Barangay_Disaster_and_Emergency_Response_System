@@ -7,6 +7,9 @@ import { LocateFixed, MousePointerClick, Footprints, X } from 'lucide-react'
 import { shelters, shelterStatus } from '../data/mockData.js'
 import { MAP_CENTER, SEVERITY_COLORS, hazardZones } from '../data/mapData.js'
 import { useIncidents } from '../context/IncidentsContext.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can } from '../auth/permissions.js'
+import { useVisibleIncidents } from '../auth/useVisibleIncidents.js'
 import './MapPage.css'
 
 // Simple colored circle markers (avoids Leaflet's default image icon problem in Vite).
@@ -60,7 +63,10 @@ export default function MapPage() {
   const [picking, setPicking] = useState(false)
   const [route, setRoute] = useState(null)
   const [routing, setRouting] = useState(false)
-  const { incidents, responders } = useIncidents()
+  const { responders } = useIncidents()
+  const incidents = useVisibleIncidents()
+  const { user } = useAuth()
+  const showResponders = can(user.role, 'viewResponders')
   const [params] = useSearchParams()
 
   // Opened from a report or the incident list: fly to that incident.
@@ -207,7 +213,7 @@ export default function MapPage() {
               </Marker>
             ))}
 
-          {filters.responders &&
+          {showResponders && filters.responders &&
             responders.map((r) => (
               <Marker key={r.id} position={[r.lat, r.lng]} icon={pin('#0b2545', 'R')}>
                 <Popup>
@@ -259,7 +265,7 @@ export default function MapPage() {
             <label><input type="checkbox" checked={filters.zones} onChange={() => toggle('zones')} /> Hazard zones</label>
             <label><input type="checkbox" checked={filters.shelters} onChange={() => toggle('shelters')} /> Evacuation centers</label>
             <label><input type="checkbox" checked={filters.incidents} onChange={() => toggle('incidents')} /> Reported incidents</label>
-            <label><input type="checkbox" checked={filters.responders} onChange={() => toggle('responders')} /> Responders</label>
+            {showResponders && <label><input type="checkbox" checked={filters.responders} onChange={() => toggle('responders')} /> Responders</label>}
           </div>
         </section>
 

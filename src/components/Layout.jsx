@@ -2,17 +2,23 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio,
-  Megaphone, Phone, Users, Menu, X, ShieldCheck,
+  Megaphone, Phone, Users, Menu, X, ShieldCheck, BookOpen, LogOut,
 } from 'lucide-react'
 import { navItems, currentAlert, ALERT_LEVELS } from '../data/mockData.js'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can, ROLE_LABELS } from '../auth/permissions.js'
+import '../pages/Auth.css'
 
-const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users }
+const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users, BookOpen }
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const { user, logout } = useAuth()
   const level = ALERT_LEVELS[currentAlert.level]
+  const visibleNav = navItems.filter((n) => !n.perm || can(user.role, n.perm))
   const current = navItems.find((n) => n.to === location.pathname)
+  const initials = user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 
   return (
     <div className="app">
@@ -31,7 +37,7 @@ export default function Layout() {
         </div>
 
         <nav className="nav">
-          {navItems.map((item) => {
+          {visibleNav.map((item) => {
             const Icon = icons[item.icon]
             return (
               <NavLink
@@ -48,7 +54,16 @@ export default function Layout() {
           })}
         </nav>
 
-        <div className="sidebar__foot">Demo version. All data is sample data.</div>
+        <div className="sidebar__foot">
+          <div className="who">
+            <strong>{user.name}</strong>
+            <span className={`role role--${user.role}`}>{ROLE_LABELS[user.role]}</span>
+          </div>
+          <button className="btn btn--sm btn--ghost" onClick={logout}>
+            <LogOut size={16} /> Sign out
+          </button>
+          <small>Demo version. All data is sample data.</small>
+        </div>
       </aside>
 
       <div className="main">
@@ -60,7 +75,7 @@ export default function Layout() {
           <span className="level-chip" style={{ background: level.color }}>
             Alert: {level.label}
           </span>
-          <div className="avatar" title="Demo user">DU</div>
+          <div className="avatar" title={`${user.name} (${ROLE_LABELS[user.role]})`}>{initials}</div>
         </header>
 
         <main className="content">

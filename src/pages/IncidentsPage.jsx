@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronUp, MapPin, Radio, RotateCcw } from 'lucide-react'
 import { useIncidents } from '../context/IncidentsContext.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can } from '../auth/permissions.js'
+import { useVisibleIncidents } from '../auth/useVisibleIncidents.js'
 import { HAZARD_TYPES, STATUSES } from '../data/incidentsSeed.js'
 import { timeAgo, formatDate } from '../utils/time.js'
 import './Reports.css'
@@ -9,7 +12,9 @@ import './Reports.css'
 const statusClass = (s) => `status status--${s.replace(' ', '').toLowerCase()}`
 
 export default function IncidentsPage() {
-  const { incidents, resetDemo } = useIncidents()
+  const { resetDemo } = useIncidents()
+  const incidents = useVisibleIncidents()
+  const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All')
   const [type, setType] = useState('All')
@@ -21,7 +26,7 @@ export default function IncidentsPage() {
     (i) =>
       (status === 'All' || i.status === status) &&
       (type === 'All' || i.type === type) &&
-      (scope === 'All' || i.mine) &&
+      (scope === 'All' || i.reportedBy === user.id) &&
       (!q || `${i.ref} ${i.place} ${i.description}`.toLowerCase().includes(q))
   )
 
@@ -42,10 +47,12 @@ export default function IncidentsPage() {
             <option value="All">All hazard types</option>
             {HAZARD_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
-          <select value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Filter by owner">
-            <option value="All">All reports</option>
-            <option value="Mine">My reports (this device)</option>
-          </select>
+          {can(user.role, 'viewAllIncidents') && (
+            <select value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Filter by owner">
+              <option value="All">All reports</option>
+              <option value="Mine">Reported by me</option>
+            </select>
+          )}
         </div>
 
         <div className="inc-list">
@@ -58,7 +65,7 @@ export default function IncidentsPage() {
               <article className="inc" key={i.ref}>
                 <button className="inc__head" onClick={() => setOpenRef(open ? null : i.ref)} aria-expanded={open}>
                   <div className="inc__main">
-                    <strong>{i.type} <span className="mono">{i.ref}</span> {i.mine && <span className="mine-tag">Mine</span>}</strong>
+                    <strong>{i.type} <span className="mono">{i.ref}</span> {i.reportedBy === user.id && <span className="mine-tag">Mine</span>}</strong>
                     <small>{i.place} · {timeAgo(i.createdAt)}</small>
                   </div>
                   <span className={`urg urg--${i.urgency}`}>{i.urgency}</span>
@@ -90,11 +97,13 @@ export default function IncidentsPage() {
         </div>
       </section>
 
-      <div>
-        <button className="btn btn--ghost" onClick={onReset}>
-          <RotateCcw size={16} /> Reset demo data
-        </button>
-      </div>
+      {can(user.role, 'resetDemoData') && (
+        <div>
+          <button className="btn btn--ghost" onClick={onReset}>
+            <RotateCcw size={16} /> Reset demo data
+          </button>
+        </div>
+      )}
     </div>
   )
 }

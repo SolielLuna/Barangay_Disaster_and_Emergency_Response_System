@@ -5,6 +5,9 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Check, ShieldCheck, UserPlus, Send, Flag, CircleCheck, MapPin } from 'lucide-react'
 import { useIncidents } from '../context/IncidentsContext.jsx'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can } from '../auth/permissions.js'
+import { useVisibleIncidents } from '../auth/useVisibleIncidents.js'
 import { STATUSES } from '../data/incidentsSeed.js'
 import { distanceMeters } from '../utils/geo.js'
 import './Tracking.css'
@@ -58,9 +61,12 @@ function Timeline({ incident }) {
 
 export default function TrackingPage() {
   const {
-    incidents, responders, speed, setSpeed,
+    responders, speed, setSpeed,
     verifyIncident, assignResponder, dispatchResponder, markOnScene, resolveIncident,
   } = useIncidents()
+  const incidents = useVisibleIncidents()
+  const { user } = useAuth()
+  const role = user.role
   const [params, setParams] = useSearchParams()
   const [pick, setPick] = useState('')
 
@@ -72,7 +78,7 @@ export default function TrackingPage() {
       <div className="card empty">
         <h1>No incidents yet</h1>
         <p>Reports will appear here once they are submitted.</p>
-        <Link to="/report" className="btn">Report a hazard</Link>
+        {can(role, 'submitReport') && <Link to="/report" className="btn">Report a hazard</Link>}
       </div>
     )
   }
@@ -82,6 +88,10 @@ export default function TrackingPage() {
   const chosen = free.some((r) => String(r.id) === pick) ? pick : String(free[0]?.id ?? '')
   const dist = responder ? distanceMeters(responder, selected) : null
   const etaSec = dist != null ? Math.ceil(dist / (15 * speed)) : null
+  const canAct =
+    (selected.status === 'Reported' && can(role, 'verifyIncident')) ||
+    (selected.status === 'Verified' && can(role, 'assignResponder')) ||
+    (['Assigned', 'En Route', 'On Scene'].includes(selected.status) && can(role, 'updateResponseStatus'))
 
   const responderState = {
     Assigned: 'Assigned, waiting for dispatch',
@@ -160,16 +170,16 @@ export default function TrackingPage() {
             <section className="card">
               <h3 className="card__title">Update status</h3>
               <p className="note" style={{ marginTop: 0, marginBottom: 12 }}>
-                Demo controls. In Phase 5 only Officers, Responders, and Admins will see these.
+                You only see the actions your role allows.
               </p>
 
-              {selected.status === 'Reported' && (
+              {selected.status === 'Reported' && can(role, 'verifyIncident') && (
                 <button className="btn" onClick={() => verifyIncident(selected.ref)}>
                   <ShieldCheck size={18} /> Verify incident
                 </button>
               )}
 
-              {selected.status === 'Verified' && (
+              {selected.status === 'Verified' && can(role, 'assignResponder') && (
                 free.length ? (
                   <div className="ctrl-row">
                     <select value={chosen} onChange={(e) => setPick(e.target.value)} aria-label="Choose responder">
@@ -184,13 +194,13 @@ export default function TrackingPage() {
                 )
               )}
 
-              {selected.status === 'Assigned' && (
+              {selected.status === 'Assigned' && can(role, 'updateResponseStatus') && (
                 <button className="btn" onClick={() => dispatchResponder(selected.ref)}>
                   <Send size={18} /> Dispatch responder
                 </button>
               )}
 
-              {selected.status === 'En Route' && (
+              {selected.status === 'En Route' && can(role, 'updateResponseStatus') && (
                 <>
                   <button className="btn btn--ghost" onClick={() => markOnScene(selected.ref)}>
                     <Flag size={18} /> Mark on scene now
@@ -199,13 +209,15 @@ export default function TrackingPage() {
                 </>
               )}
 
-              {selected.status === 'On Scene' && (
+              {selected.status === 'On Scene' && can(role, 'updateResponseStatus') && (
                 <button className="btn" onClick={() => resolveIncident(selected.ref)}>
                   <CircleCheck size={18} /> Mark resolved
                 </button>
               )}
 
               {selected.status === 'Resolved' && <p className="note" style={{ marginTop: 0 }}>This incident is resolved.</p>}
+
+              {selected.status !== 'Resolved' && !canAct && <p className="note" style={{ marginTop: 0 }}>No action is available to your role at this step.</p>}
 
               <div style={{ marginTop: 18 }}>
                 <span className="note" style={{ display: 'block', marginTop: 0, marginBottom: 6 }}>Simulation speed</span>

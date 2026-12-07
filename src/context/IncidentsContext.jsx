@@ -4,8 +4,8 @@ import { moveToward } from '../utils/geo.js'
 
 // Incidents and responders live in React state and are saved in this browser's localStorage.
 // Responder movement is a SIMULATION driven by a timer. It is not real GPS tracking.
-const INC_KEY = 'bb_incidents_v2'
-const RESP_KEY = 'bb_responders_v2'
+const INC_KEY = 'bb_incidents_v3'
+const RESP_KEY = 'bb_responders_v3'
 const BASE_SPEED = 15 // simulated meters per second at 1x
 
 const IncidentsContext = createContext(null)
@@ -85,7 +85,6 @@ export function IncidentsProvider({ children }) {
       ...data,
       ref: `BB-${year}-${String(highest + 1).padStart(4, '0')}`,
       status: 'Reported',
-      mine: true,
       responderId: null,
       createdAt: now,
       history: [{ status: 'Reported', at: now }],
@@ -120,6 +119,9 @@ export function IncidentsProvider({ children }) {
     setResponders((p) => p.map((r) => (r.incidentRef === ref ? { ...r, available: true, incidentRef: null } : r)))
   }
 
+  const setAvailability = (id, available) =>
+    setResponders((p) => p.map((r) => (r.id === id && !r.incidentRef ? { ...r, available } : r)))
+
   const resetDemo = () => {
     setIncidents(seedIncidents())
     setResponders(seedResponders())
@@ -129,7 +131,7 @@ export function IncidentsProvider({ children }) {
     <IncidentsContext.Provider
       value={{
         incidents, responders, speed, setSpeed,
-        addIncident, verifyIncident, assignResponder, dispatchResponder, markOnScene, resolveIncident, resetDemo,
+        addIncident, setAvailability, verifyIncident, assignResponder, dispatchResponder, markOnScene, resolveIncident, resetDemo,
       }}
     >
       {children}
