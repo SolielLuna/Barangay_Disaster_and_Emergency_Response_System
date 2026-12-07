@@ -4,7 +4,8 @@ import {
   LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio,
   Megaphone, Phone, Users, Menu, X, ShieldCheck, BookOpen, LogOut,
 } from 'lucide-react'
-import { navItems, currentAlert, ALERT_LEVELS } from '../data/mockData.js'
+import { navItems, ALERT_LEVELS } from '../data/mockData.js'
+import { useAlerts } from '../context/AlertsContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { can, ROLE_LABELS } from '../auth/permissions.js'
 import '../pages/Auth.css'
@@ -15,7 +16,8 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const { user, logout } = useAuth()
-  const level = ALERT_LEVELS[currentAlert.level]
+  const { alert } = useAlerts()
+  const level = ALERT_LEVELS[alert.level]
   const visibleNav = navItems.filter((n) => !n.perm || can(user.role, n.perm))
   const current = navItems.find((n) => n.to === location.pathname)
   const initials = user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()

@@ -1,19 +1,21 @@
 import { Link } from 'react-router-dom'
 import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, Phone, BookOpen } from 'lucide-react'
 import {
-  ALERT_LEVELS, currentAlert, stats,
-  announcements, shelters, shelterStatus,
+  ALERT_LEVELS, stats,
+  shelters, shelterStatus,
 } from '../data/mockData.js'
+import AlertBanner from '../components/AlertBanner.jsx'
+import { useAlerts } from '../context/AlertsContext.jsx'
 import { useIncidents } from '../context/IncidentsContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { can } from '../auth/permissions.js'
 import { useVisibleIncidents } from '../auth/useVisibleIncidents.js'
-import { timeAgo } from '../utils/time.js'
+import { timeAgo, formatDate } from '../utils/time.js'
 
 const statIcons = { active: Siren, resp: UserRoundCheck, shelters: Home, resolved: CircleCheck }
 
 export default function Dashboard() {
-  const level = ALERT_LEVELS[currentAlert.level]
+  const { broadcasts } = useAlerts()
   const { user } = useAuth()
   const role = user.role
   const { incidents: allIncidents, responders, setAvailability } = useIncidents()
@@ -35,18 +37,7 @@ export default function Dashboard() {
 
   return (
     <div className="stack">
-      <section className="alert-hero" style={{ background: level.color }}>
-        <div>
-          <p className="alert-hero__small">Current alert level</p>
-          <h1>{level.label}: {level.title}</h1>
-          <p>{currentAlert.note}</p>
-          <p className="alert-hero__action">{level.action}</p>
-        </div>
-        <div className="alert-hero__meta">
-          <span>Issued {currentAlert.issuedAt}</span>
-          <span>{currentAlert.issuedBy}</span>
-        </div>
-      </section>
+      <AlertBanner />
 
       <div className="actions">
         {can(role, 'submitReport') && <Link to="/report" className="btn btn--danger"><TriangleAlert size={18} /> Report a hazard</Link>}
@@ -117,16 +108,19 @@ export default function Dashboard() {
         </section>
 
         <section className="card">
-          <h3 className="card__title">Announcements</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <h3 className="card__title">Announcements</h3>
+            <Link to="/alerts" className="note" style={{ margin: 0 }}>View all</Link>
+          </div>
           <ul className="news">
-            {announcements.map((a) => (
+            {broadcasts.slice(0, 3).map((a) => (
               <li key={a.id} style={{ borderLeftColor: ALERT_LEVELS[a.level].color }}>
                 <div className="news__head">
                   <strong>{a.title}</strong>
                   <span className="news__level" style={{ color: ALERT_LEVELS[a.level].color }}>{a.level}</span>
                 </div>
                 <p>{a.message}</p>
-                <small>{a.date}</small>
+                <small>{formatDate(a.createdAt)}</small>
               </li>
             ))}
           </ul>

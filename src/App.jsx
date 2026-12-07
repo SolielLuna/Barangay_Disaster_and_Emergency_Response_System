@@ -9,6 +9,8 @@ import IncidentsPage from './pages/IncidentsPage.jsx'
 import TrackingPage from './pages/TrackingPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import InstructionsPage from './pages/InstructionsPage.jsx'
+import AlertsPage from './pages/AlertsPage.jsx'
+import ContactsPage from './pages/ContactsPage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
 // Wraps a page so only roles with the permission can open it.
@@ -25,8 +27,8 @@ export default function App() {
           <Route path="/report" element={<Guard perm="submitReport"><ReportPage /></Guard>} />
           <Route path="/incidents" element={<IncidentsPage />} />
           <Route path="/tracking" element={<TrackingPage />} />
-          <Route path="/alerts" element={<Guard perm="viewAlerts"><Placeholder title="Alerts & Broadcasts" phase={6} /></Guard>} />
-          <Route path="/contacts" element={<Guard perm="viewContacts"><Placeholder title="Emergency Contacts" phase={6} /></Guard>} />
+          <Route path="/alerts" element={<Guard perm="viewAlerts"><AlertsPage /></Guard>} />
+          <Route path="/contacts" element={<Guard perm="viewContacts"><ContactsPage /></Guard>} />
           <Route path="/instructions" element={<Guard perm="viewInstructions"><InstructionsPage /></Guard>} />
           <Route path="/users" element={<Guard perm="manageUsers"><UsersPage /></Guard>} />
           <Route path="*" element={<Placeholder title="Page not found" phase={null} />} />

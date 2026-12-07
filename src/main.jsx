@@ -4,15 +4,18 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
+import { AlertsProvider } from './context/AlertsContext.jsx'
 import { IncidentsProvider } from './context/IncidentsContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <IncidentsProvider>
-          <App />
-        </IncidentsProvider>
+        <AlertsProvider>
+          <IncidentsProvider>
+            <App />
+          </IncidentsProvider>
+        </AlertsProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>
