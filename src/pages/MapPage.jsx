@@ -5,7 +5,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { LocateFixed, MousePointerClick, Footprints, X } from 'lucide-react'
 import { shelters, shelterStatus } from '../data/mockData.js'
-import { MAP_CENTER, SEVERITY_COLORS, hazardZones, responders } from '../data/mapData.js'
+import { MAP_CENTER, SEVERITY_COLORS, hazardZones } from '../data/mapData.js'
 import { useIncidents } from '../context/IncidentsContext.jsx'
 import './MapPage.css'
 
@@ -60,7 +60,7 @@ export default function MapPage() {
   const [picking, setPicking] = useState(false)
   const [route, setRoute] = useState(null)
   const [routing, setRouting] = useState(false)
-  const { incidents } = useIncidents()
+  const { incidents, responders } = useIncidents()
   const [params] = useSearchParams()
 
   // Opened from a report or the incident list: fly to that incident.
@@ -215,7 +215,7 @@ export default function MapPage() {
                     <h4>{r.name}</h4>
                     <p>Unit: {r.unit}</p>
                     <p>{r.available ? 'Available' : 'Busy'}</p>
-                    <p>Sample position (demo)</p>
+                    <p>Simulated position (demo)</p>
                   </div>
                 </Popup>
               </Marker>

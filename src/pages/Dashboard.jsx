@@ -11,12 +11,13 @@ const statIcons = { active: Siren, resp: UserRoundCheck, shelters: Home, resolve
 
 export default function Dashboard() {
   const level = ALERT_LEVELS[currentAlert.level]
-  const { incidents } = useIncidents()
+  const { incidents, responders } = useIncidents()
   const activeCount = incidents.filter((i) => i.status !== 'Resolved').length
   const awaiting = incidents.filter((i) => i.status === 'Reported').length
   const resolvedCount = incidents.filter((i) => i.status === 'Resolved').length
   const liveStats = stats.map((s) =>
     s.id === 'active' ? { ...s, value: activeCount, hint: `${awaiting} awaiting verification` }
+    : s.id === 'resp' ? { ...s, value: responders.length, hint: `${responders.filter((r) => r.available).length} available` }
     : s.id === 'resolved' ? { ...s, value: resolvedCount, hint: 'Total (demo)' }
     : s
   )

@@ -5,6 +5,7 @@ import Placeholder from './pages/Placeholder.jsx'
 import MapPage from './pages/MapPage.jsx'
 import ReportPage from './pages/ReportPage.jsx'
 import IncidentsPage from './pages/IncidentsPage.jsx'
+import TrackingPage from './pages/TrackingPage.jsx'
 
 export default function App() {
   return (
@@ -14,7 +15,7 @@ export default function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/report" element={<ReportPage />} />
         <Route path="/incidents" element={<IncidentsPage />} />
-        <Route path="/tracking" element={<Placeholder title="Live Tracking" phase={4} />} />
+        <Route path="/tracking" element={<TrackingPage />} />
         <Route path="/alerts" element={<Placeholder title="Alerts & Broadcasts" phase={6} />} />
         <Route path="/contacts" element={<Placeholder title="Emergency Contacts" phase={6} />} />
         <Route path="/users" element={<Placeholder title="User Management" phase={5} />} />

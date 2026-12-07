@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronUp, MapPin, RotateCcw } from 'lucide-react'
+import { ChevronDown, ChevronUp, MapPin, Radio, RotateCcw } from 'lucide-react'
 import { useIncidents } from '../context/IncidentsContext.jsx'
 import { HAZARD_TYPES, STATUSES } from '../data/incidentsSeed.js'
 import { timeAgo, formatDate } from '../utils/time.js'
@@ -74,9 +74,12 @@ export default function IncidentsPage() {
                       <dt>Location</dt><dd>{i.place} ({i.lat.toFixed(4)}, {i.lng.toFixed(4)})</dd>
                     </dl>
                     {i.photo && <img src={i.photo} alt="Incident" className="photo-preview" />}
-                    <div>
+                    <div className="row">
                       <Link to={`/map?focus=${i.ref}`} className="btn btn--sm" style={{ width: 'auto' }}>
                         <MapPin size={16} /> View on map
+                      </Link>
+                      <Link to={`/tracking?ref=${i.ref}`} className="btn btn--sm btn--ghost" style={{ width: 'auto' }}>
+                        <Radio size={16} /> Track status
                       </Link>
                     </div>
                   </div>
