@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio,
-  Megaphone, Phone, Users, Menu, X, ShieldCheck, BookOpen, LogOut,
+  Megaphone, Phone, Users, Menu, X, ShieldCheck, BookOpen, LogOut, Home,
 } from 'lucide-react'
 import { navItems, ALERT_LEVELS } from '../data/mockData.js'
 import { useAlerts } from '../context/AlertsContext.jsx'
@@ -10,7 +10,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { can, ROLE_LABELS } from '../auth/permissions.js'
 import '../pages/Auth.css'
 
-const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users, BookOpen }
+const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users, BookOpen, Home }
 
 export default function Layout() {
   const [open, setOpen] = useState(false)

@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom'
 import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, Phone, BookOpen } from 'lucide-react'
 import {
   ALERT_LEVELS, stats,
-  shelters, shelterStatus,
+  shelterStatus,
 } from '../data/mockData.js'
+import { useShelters } from '../context/SheltersContext.jsx'
 import AlertBanner from '../components/AlertBanner.jsx'
 import { useAlerts } from '../context/AlertsContext.jsx'
 import { useIncidents } from '../context/IncidentsContext.jsx'
@@ -16,6 +17,7 @@ const statIcons = { active: Siren, resp: UserRoundCheck, shelters: Home, resolve
 
 export default function Dashboard() {
   const { broadcasts } = useAlerts()
+  const { shelters } = useShelters()
   const { user } = useAuth()
   const role = user.role
   const { incidents: allIncidents, responders, setAvailability } = useIncidents()
@@ -28,6 +30,7 @@ export default function Dashboard() {
   const liveStats = stats.map((s) =>
     s.id === 'active' ? { ...s, value: activeCount, hint: `${awaiting} awaiting verification` }
     : s.id === 'resp' ? { ...s, value: responders.length, hint: `${responders.filter((r) => r.available).length} available` }
+    : s.id === 'shelters' ? { ...s, value: shelters.length, hint: `${shelters.filter((x) => shelterStatus(x).label !== 'Available').length} nearly full or full` }
     : s.id === 'resolved' ? { ...s, value: resolvedCount, hint: 'Total (demo)' }
     : s
   )

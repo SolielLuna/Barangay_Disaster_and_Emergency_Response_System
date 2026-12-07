@@ -9,6 +9,7 @@ import IncidentsPage from './pages/IncidentsPage.jsx'
 import TrackingPage from './pages/TrackingPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import InstructionsPage from './pages/InstructionsPage.jsx'
+import SheltersPage from './pages/SheltersPage.jsx'
 import AlertsPage from './pages/AlertsPage.jsx'
 import ContactsPage from './pages/ContactsPage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/report" element={<Guard perm="submitReport"><ReportPage /></Guard>} />
           <Route path="/incidents" element={<IncidentsPage />} />
           <Route path="/tracking" element={<TrackingPage />} />
+          <Route path="/shelters" element={<Guard perm="monitorShelters"><SheltersPage /></Guard>} />
           <Route path="/alerts" element={<Guard perm="viewAlerts"><AlertsPage /></Guard>} />
           <Route path="/contacts" element={<Guard perm="viewContacts"><ContactsPage /></Guard>} />
           <Route path="/instructions" element={<Guard perm="viewInstructions"><InstructionsPage /></Guard>} />

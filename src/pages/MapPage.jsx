@@ -4,7 +4,8 @@ import { MapContainer, TileLayer, Marker, Popup, Circle, Polyline, useMap, useMa
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { LocateFixed, MousePointerClick, Footprints, X } from 'lucide-react'
-import { shelters, shelterStatus } from '../data/mockData.js'
+import { shelterStatus } from '../data/mockData.js'
+import { useShelters } from '../context/SheltersContext.jsx'
 import { MAP_CENTER, SEVERITY_COLORS, hazardZones } from '../data/mapData.js'
 import { useIncidents } from '../context/IncidentsContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -64,6 +65,7 @@ export default function MapPage() {
   const [route, setRoute] = useState(null)
   const [routing, setRouting] = useState(false)
   const { responders } = useIncidents()
+  const { shelters } = useShelters()
   const incidents = useVisibleIncidents()
   const { user } = useAuth()
   const showResponders = can(user.role, 'viewResponders')
