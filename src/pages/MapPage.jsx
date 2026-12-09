@@ -6,7 +6,8 @@ import 'leaflet/dist/leaflet.css'
 import { LocateFixed, MousePointerClick, Footprints, X } from 'lucide-react'
 import { shelterStatus } from '../data/mockData.js'
 import { useShelters } from '../context/SheltersContext.jsx'
-import { MAP_CENTER, SEVERITY_COLORS, hazardZones } from '../data/mapData.js'
+import { MAP_CENTER, SEVERITY_COLORS } from '../data/mapData.js'
+import { api } from '../api.js'
 import { useIncidents } from '../context/IncidentsContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { can } from '../auth/permissions.js'
@@ -66,6 +67,11 @@ export default function MapPage() {
   const [routing, setRouting] = useState(false)
   const { responders } = useIncidents()
   const { shelters } = useShelters()
+  const [hazardZones, setHazardZones] = useState([])
+
+  useEffect(() => {
+    api.get('/api/hazard-zones').then(setHazardZones).catch(() => {})
+  }, [])
   const incidents = useVisibleIncidents()
   const { user } = useAuth()
   const showResponders = can(user.role, 'viewResponders')

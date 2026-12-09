@@ -1,81 +1,76 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { ROLES } from './permissions.js'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { api, getToken, setToken, setUnauthorizedHandler } from '../api.js'
+import { can } from './permissions.js'
 
-// FRONTEND ROLE SIMULATION ONLY.
-// Accounts and the signed-in session live in this browser's localStorage, and passwords are
-// stored as plain text. Anyone can read or edit them with browser tools. This is for the
-// demo; real security needs a backend with hashed passwords and server-side permission checks.
-const ACC_KEY = 'bb_accounts_v1'
-const SESSION_KEY = 'bb_session_v1'
-
-export const seedAccounts = () => [
-  { id: 'u-admin',     name: 'Alex Admin',      email: 'admin@bantay.demo',     password: 'demo123', role: 'ADMIN',     responderId: null },
-  { id: 'u-officer',   name: 'Olivia Officer',  email: 'officer@bantay.demo',   password: 'demo123', role: 'OFFICER',   responderId: null },
-  { id: 'u-responder', name: 'Rico Responder',  email: 'responder@bantay.demo', password: 'demo123', role: 'RESPONDER', responderId: 1 },
-  { id: 'u-resident',  name: 'Rosa Resident',   email: 'resident@bantay.demo',  password: 'demo123', role: 'RESIDENT',  responderId: null },
-]
-
+// Sign-in is checked by the server (passwords are hashed in MySQL, and the server
+// confirms every action). The signed-in user comes from /api/auth/me.
 const AuthContext = createContext(null)
 
-function loadAccounts() {
-  try {
-    const raw = localStorage.getItem(ACC_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* use demo accounts */ }
-  return seedAccounts()
-}
-
 export function AuthProvider({ children }) {
-  const [accounts, setAccounts] = useState(loadAccounts)
-  const [sessionId, setSessionId] = useState(() => {
-    try { return localStorage.getItem(SESSION_KEY) } catch { return null }
-  })
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(!!getToken())
+  const [accounts, setAccounts] = useState([])
 
   useEffect(() => {
-    try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)) } catch { /* ignore */ }
-  }, [accounts])
+    setUnauthorizedHandler(() => {
+      setToken(null)
+      setUser(null)
+    })
+  }, [])
 
+  // On page load, check whether the saved token is still valid.
   useEffect(() => {
+    if (!getToken()) return
+    api.get('/api/auth/me')
+      .then(setUser)
+      .catch(() => setToken(null))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const loadAccounts = useCallback(async () => {
     try {
-      if (sessionId) localStorage.setItem(SESSION_KEY, sessionId)
-      else localStorage.removeItem(SESSION_KEY)
-    } catch { /* ignore */ }
-  }, [sessionId])
+      setAccounts(await api.get('/api/users'))
+    } catch { /* the page shows other errors */ }
+  }, [])
 
-  const user = accounts.find((a) => a.id === sessionId) || null
+  // Admins load the account list for the Users page.
+  useEffect(() => {
+    if (user && can(user.role, 'manageUsers')) loadAccounts()
+    else setAccounts([])
+  }, [user, loadAccounts])
 
-  const login = (email, password) => {
-    const found = accounts.find((a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password)
-    if (!found) return { ok: false, error: 'Wrong email or password.' }
-    setSessionId(found.id)
-    return { ok: true }
-  }
-
-  const logout = () => setSessionId(null)
-
-  const addAccount = ({ name, email, password, role }) => {
-    if (!name.trim() || !email.trim() || !password) return { ok: false, error: 'Fill in name, email, and password.' }
-    if (!email.includes('@')) return { ok: false, error: 'Enter a valid email address.' }
-    if (!ROLES.includes(role)) return { ok: false, error: 'Choose a role.' }
-    if (accounts.some((a) => a.email.toLowerCase() === email.trim().toLowerCase())) {
-      return { ok: false, error: 'That email is already used.' }
+  const login = async (email, password) => {
+    try {
+      const data = await api.post('/api/auth/login', { email, password })
+      setToken(data.token)
+      setUser(data.user)
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message }
     }
-    setAccounts((p) => [...p, { id: `u-${Date.now()}`, name: name.trim(), email: email.trim(), password, role, responderId: null }])
-    return { ok: true }
   }
 
-  const updateAccount = (id, patch) => setAccounts((p) => p.map((a) => (a.id === id ? { ...a, ...patch } : a)))
-
-  const removeAccount = (id) => {
-    if (id === sessionId) return { ok: false, error: 'You cannot delete your own account.' }
-    setAccounts((p) => p.filter((a) => a.id !== id))
-    return { ok: true }
+  const logout = () => {
+    setToken(null)
+    setUser(null)
   }
 
-  const resetAccounts = () => setAccounts(seedAccounts())
+  const run = async (fn) => {
+    try {
+      await fn()
+      await loadAccounts()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message }
+    }
+  }
+
+  const addAccount = (form) => run(() => api.post('/api/users', form))
+  const updateAccount = (id, patch) => run(() => api.patch(`/api/users/${id}`, patch))
+  const removeAccount = (id) => run(() => api.del(`/api/users/${id}`))
 
   return (
-    <AuthContext.Provider value={{ user, accounts, login, logout, addAccount, updateAccount, removeAccount, resetAccounts }}>
+    <AuthContext.Provider value={{ user, loading, accounts, login, logout, addAccount, updateAccount, removeAccount }}>
       {children}
     </AuthContext.Provider>
   )

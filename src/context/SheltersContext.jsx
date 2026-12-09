@@ -1,21 +1,12 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { shelters as seedShelters } from '../data/mockData.js'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { api } from '../api.js'
+import { useAuth } from '../auth/AuthContext.jsx'
 
-// Evacuation centers live in React state and this browser's localStorage (demo only).
-const KEY = 'bb_shelters_v1'
+// Evacuation centers come from the server (MySQL) and refresh every 8 seconds.
+const POLL_MS = 8000
 const SheltersContext = createContext(null)
 
-const seed = () => seedShelters.map((s) => ({ ...s }))
-
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* use demo data */ }
-  return seed()
-}
-
-// Keeps occupancy between 0 and the capacity.
+// Keeps occupancy between 0 and the capacity (the server checks this too).
 function normalize(s) {
   const capacity = Math.max(1, Math.round(Number(s.capacity) || 1))
   const occupancy = Math.min(Math.max(0, Math.round(Number(s.occupancy) || 0)), capacity)
@@ -23,26 +14,64 @@ function normalize(s) {
 }
 
 export function SheltersProvider({ children }) {
-  const [shelters, setShelters] = useState(load)
+  const { user } = useAuth()
+  const [shelters, setShelters] = useState([])
+  const [error, setError] = useState('')
 
+  const refresh = useCallback(async () => {
+    try {
+      setShelters(await api.get('/api/shelters'))
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [])
+
+  const userId = user?.id
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(shelters)) } catch { /* ignore */ }
-  }, [shelters])
+    if (!userId) {
+      setShelters([])
+      return undefined
+    }
+    refresh()
+    const timer = setInterval(refresh, POLL_MS)
+    return () => clearInterval(timer)
+  }, [userId, refresh])
 
-  const updateShelter = (id, patch) =>
+  const updateShelter = async (id, patch) => {
+    // show the change immediately, then save it
     setShelters((p) => p.map((s) => (s.id === id ? normalize({ ...s, ...patch }) : s)))
+    try {
+      await api.put(`/api/shelters/${id}`, patch)
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+    await refresh()
+  }
 
-  const addShelter = ({ name, address, capacity, lat, lng }) =>
-    setShelters((p) => [
-      ...p,
-      normalize({ id: p.reduce((m, s) => Math.max(m, s.id), 0) + 1, name, address, capacity, occupancy: 0, lat, lng }),
-    ])
+  const addShelter = async (data) => {
+    try {
+      await api.post('/api/shelters', data)
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message }
+    }
+  }
 
-  const removeShelter = (id) => setShelters((p) => p.filter((s) => s.id !== id))
-  const resetShelters = () => setShelters(seed())
+  const removeShelter = async (id) => {
+    try {
+      await api.del(`/api/shelters/${id}`)
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+    await refresh()
+  }
 
   return (
-    <SheltersContext.Provider value={{ shelters, updateShelter, addShelter, removeShelter, resetShelters }}>
+    <SheltersContext.Provider value={{ shelters, error, updateShelter, addShelter, removeShelter }}>
       {children}
     </SheltersContext.Provider>
   )

@@ -29,3 +29,6 @@ img { max-width: 100%; }
   .sidebar, .topbar, .actions, .btn { display: none !important; }
   .main { margin-left: 0 !important; }
 }
+
+/* Shown at the top when the server cannot be reached or rejects something */
+.api-error { background: #fdecee; border: 1px solid var(--red); color: #8f1c29; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }

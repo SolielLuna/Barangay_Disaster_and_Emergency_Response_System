@@ -36,7 +36,7 @@ export default function SheltersPage() {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const add = (e) => {
+  const add = async (e) => {
     e.preventDefault()
     const capacity = Number(form.capacity)
     const lat = Number(form.lat)
@@ -46,7 +46,8 @@ export default function SheltersPage() {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
       return setMsg({ text: 'Enter valid latitude and longitude numbers.', error: true })
     }
-    addShelter({ name: form.name.trim(), address: form.address.trim() || 'Address not set', capacity, lat, lng })
+    const r = await addShelter({ name: form.name.trim(), address: form.address.trim() || 'Address not set', capacity, lat, lng })
+    if (!r.ok) return setMsg({ text: r.error, error: true })
     setForm((f) => ({ ...f, name: '', address: '', capacity: '100' }))
     setMsg({ text: 'Evacuation center added. It now shows on the map.', error: false })
   }
@@ -94,8 +95,8 @@ export default function SheltersPage() {
                   <details>
                     <summary>Edit details</summary>
                     <div className="edit-box">
-                      <label>Name<input type="text" value={s.name} onChange={(e) => updateShelter(s.id, { name: e.target.value })} /></label>
-                      <label>Address<input type="text" value={s.address} onChange={(e) => updateShelter(s.id, { address: e.target.value })} /></label>
+                      <label>Name<input key={s.name} type="text" defaultValue={s.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.name && updateShelter(s.id, { name: e.target.value.trim() })} /></label>
+                      <label>Address<input key={s.address} type="text" defaultValue={s.address} onBlur={(e) => e.target.value.trim() !== s.address && updateShelter(s.id, { address: e.target.value.trim() })} /></label>
                       <label>Capacity<NumberBox value={s.capacity} min={1} label={`Capacity of ${s.name}`} onCommit={(n) => updateShelter(s.id, { capacity: n })} /></label>
                       <button type="button" className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => remove(s)}>
                         <Trash2 size={15} style={{ verticalAlign: 'text-bottom' }} /> Remove center

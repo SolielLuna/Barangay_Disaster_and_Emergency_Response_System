@@ -1,68 +1,58 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { api } from '../api.js'
+import { useAuth } from '../auth/AuthContext.jsx'
 
-// The alert level and broadcasts live in React state and this browser's localStorage.
-// Demo only: there is no server and nobody else receives these alerts or broadcasts.
-const ALERT_KEY = 'bb_alert_v1'
-const BC_KEY = 'bb_broadcasts_v1'
-
-const ago = (min) => new Date(Date.now() - min * 60000).toISOString()
-
-const seedAlert = () => ({
-  level: 'ORANGE',
-  note: 'Heavy rainfall expected. Low-lying areas along the creek may flood.',
-  issuedAt: ago(90),
-  issuedBy: 'Barangay Disaster Office (demo)',
-})
-
-const seedBroadcasts = () => [
-  { id: 'b3', level: 'ORANGE', title: 'Prepare for possible evacuation', createdAt: ago(90), author: 'Barangay Disaster Office (demo)',
-    message: 'Residents near the creek should prepare go-bags and know their evacuation center.' },
-  { id: 'b2', level: 'YELLOW', title: 'Rainfall advisory', createdAt: ago(1500), author: 'Barangay Disaster Office (demo)',
-    message: 'Moderate to heavy rain expected tonight. Avoid unnecessary travel.' },
-  { id: 'b1', level: 'GREEN', title: 'Evacuation drill completed', createdAt: ago(14000), author: 'Barangay Disaster Office (demo)',
-    message: 'Thank you to everyone who joined the quarterly drill.' },
-]
-
+// The alert level and broadcasts come from the server (MySQL) and refresh every 5 seconds.
+const POLL_MS = 5000
 const AlertsContext = createContext(null)
 
-function load(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw) return JSON.parse(raw)
-  } catch { /* use demo data */ }
-  return fallback()
-}
+const placeholder = () => ({ level: 'GREEN', note: '', issuedAt: new Date().toISOString(), issuedBy: '' })
 
 export function AlertsProvider({ children }) {
-  const [alert, setAlert] = useState(() => load(ALERT_KEY, seedAlert))
-  const [broadcasts, setBroadcasts] = useState(() => load(BC_KEY, seedBroadcasts))
+  const { user } = useAuth()
+  const [alert, setAlert] = useState(placeholder)
+  const [broadcasts, setBroadcasts] = useState([])
+  const [error, setError] = useState('')
 
+  const refresh = useCallback(async () => {
+    try {
+      const [a, b] = await Promise.all([api.get('/api/alert'), api.get('/api/broadcasts')])
+      setAlert(a)
+      setBroadcasts(b)
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [])
+
+  const userId = user?.id
   useEffect(() => {
-    try { localStorage.setItem(ALERT_KEY, JSON.stringify(alert)) } catch { /* ignore */ }
-  }, [alert])
+    if (!userId) return undefined
+    refresh()
+    const timer = setInterval(refresh, POLL_MS)
+    return () => clearInterval(timer)
+  }, [userId, refresh])
 
-  useEffect(() => {
-    try { localStorage.setItem(BC_KEY, JSON.stringify(broadcasts)) } catch { /* ignore */ }
-  }, [broadcasts])
-
-  const setAlertLevel = ({ level, note }, by) =>
-    setAlert({ level, note, issuedAt: new Date().toISOString(), issuedBy: by })
-
-  const publishBroadcast = ({ title, message, level }, by) => {
-    const b = { id: `b-${Date.now()}`, level, title, message, createdAt: new Date().toISOString(), author: by }
-    setBroadcasts((p) => [b, ...p])
-    return b
+  // These throw on a server error so the page can show the message.
+  // The second argument (who did it) is ignored: the server uses the signed-in user.
+  const setAlertLevel = async ({ level, note }) => {
+    await api.post('/api/alert', { level, note })
+    await refresh()
   }
 
-  const deleteBroadcast = (id) => setBroadcasts((p) => p.filter((b) => b.id !== id))
+  const publishBroadcast = async ({ title, message, level }) => {
+    const created = await api.post('/api/broadcasts', { title, message, level })
+    await refresh()
+    return created
+  }
 
-  const resetAlerts = () => {
-    setAlert(seedAlert())
-    setBroadcasts(seedBroadcasts())
+  const deleteBroadcast = async (id) => {
+    await api.del(`/api/broadcasts/${id}`)
+    await refresh()
   }
 
   return (
-    <AlertsContext.Provider value={{ alert, broadcasts, setAlertLevel, publishBroadcast, deleteBroadcast, resetAlerts }}>
+    <AlertsContext.Provider value={{ alert, broadcasts, error, setAlertLevel, publishBroadcast, deleteBroadcast }}>
       {children}
     </AlertsContext.Provider>
   )

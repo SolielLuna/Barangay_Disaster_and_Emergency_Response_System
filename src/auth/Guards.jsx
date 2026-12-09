@@ -5,8 +5,9 @@ import { can, ROLE_LABELS } from './permissions.js'
 
 // Sends signed-out visitors to the login page.
 export function RequireAuth() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const location = useLocation()
+  if (loading) return <p style={{ padding: 24 }}>Loading...</p>
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return <Outlet />
 }

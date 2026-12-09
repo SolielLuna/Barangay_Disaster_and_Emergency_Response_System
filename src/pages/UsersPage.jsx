@@ -7,16 +7,21 @@ import './Reports.css'
 import './Auth.css'
 
 export default function UsersPage() {
-  const { user, accounts, addAccount, updateAccount, removeAccount, resetAccounts } = useAuth()
+  const { user, accounts, addAccount, updateAccount, removeAccount } = useAuth()
   const { responders } = useIncidents()
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'RESIDENT' })
   const [msg, setMsg] = useState({ text: '', error: false })
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const add = (e) => {
+  const change = async (id, patch) => {
+    const r = await updateAccount(id, patch)
+    if (!r.ok) setMsg({ text: r.error, error: true })
+  }
+
+  const add = async (e) => {
     e.preventDefault()
-    const r = addAccount(form)
+    const r = await addAccount(form)
     if (r.ok) {
       setForm({ name: '', email: '', password: '', role: 'RESIDENT' })
       setMsg({ text: 'Account added.', error: false })
@@ -25,9 +30,9 @@ export default function UsersPage() {
     }
   }
 
-  const remove = (a) => {
+  const remove = async (a) => {
     if (!window.confirm(`Delete the account for ${a.name}?`)) return
-    const r = removeAccount(a.id)
+    const r = await removeAccount(a.id)
     if (!r.ok) setMsg({ text: r.error, error: true })
   }
 
@@ -54,7 +59,7 @@ export default function UsersPage() {
                       <select
                         value={a.role}
                         disabled={isSelf || lastAdmin}
-                        onChange={(e) => updateAccount(a.id, { role: e.target.value })}
+                        onChange={(e) => change(a.id, { role: e.target.value })}
                         aria-label={`Role for ${a.name}`}
                       >
                         {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
@@ -64,7 +69,7 @@ export default function UsersPage() {
                       {a.role === 'RESPONDER' ? (
                         <select
                           value={a.responderId ?? ''}
-                          onChange={(e) => updateAccount(a.id, { responderId: e.target.value ? Number(e.target.value) : null })}
+                          onChange={(e) => change(a.id, { responderId: e.target.value ? Number(e.target.value) : null })}
                           aria-label={`Responder profile for ${a.name}`}
                         >
                           <option value="">Not linked</option>
@@ -82,11 +87,6 @@ export default function UsersPage() {
               })}
             </tbody>
           </table>
-        </div>
-        <div style={{ marginTop: 12 }}>
-          <button className="btn btn--sm btn--ghost" style={{ width: 'auto' }} onClick={() => window.confirm('Restore the 4 original demo accounts?') && resetAccounts()}>
-            Restore demo accounts
-          </button>
         </div>
       </section>
 

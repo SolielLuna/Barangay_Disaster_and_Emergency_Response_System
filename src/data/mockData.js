@@ -14,13 +14,6 @@ export const stats = [
   { id: 'resolved', label: 'Resolved today',     value: 5,  hint: 'Since 12:00 AM',      tone: 'green' },
 ]
 
-export const shelters = [
-  { id: 1, name: 'Barangay Covered Court', address: 'Main Road, Purok 2',        capacity: 200, occupancy: 64,  lat: 10.3172, lng: 123.8871 },
-  { id: 2, name: 'Elementary School Gym',  address: 'School Street, Purok 4',    capacity: 350, occupancy: 301, lat: 10.3139, lng: 123.8902 },
-  { id: 3, name: 'Parish Hall',            address: 'Church Road, Sitio Centro', capacity: 120, occupancy: 120, lat: 10.3121, lng: 123.8849 },
-  { id: 4, name: 'Day Care Center',        address: 'Upper Purok 5',             capacity: 60,  occupancy: 12,  lat: 10.3185, lng: 123.8923 },
-]
-
 export function shelterStatus(s) {
   const pct = (s.occupancy / s.capacity) * 100
   if (pct >= 100) return { label: 'Full', tone: 'red', pct: 100 }

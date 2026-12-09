@@ -21,9 +21,14 @@ export default function LoginPage() {
 
   if (user) return <Navigate to={location.state?.from || '/'} replace />
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    const r = login(email, password)
+    const r = await login(email, password)
+    if (!r.ok) setError(r.error)
+  }
+
+  const demoLogin = async (demoEmail) => {
+    const r = await login(demoEmail, 'demo123')
     if (!r.ok) setError(r.error)
   }
 
@@ -57,7 +62,7 @@ export default function LoginPage() {
           </p>
           <div className="demo-list">
             {DEMO.map((d) => (
-              <button key={d.email} className="demo-btn" onClick={() => login(d.email, 'demo123')}>
+              <button key={d.email} className="demo-btn" onClick={() => demoLogin(d.email)}>
                 <span><strong>{d.role}</strong><small>{d.note}</small></span>
               </button>
             ))}

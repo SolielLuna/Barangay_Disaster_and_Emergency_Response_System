@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { PhoneCall, Copy, Phone, Users, ShieldAlert, Flame, HeartPulse } from 'lucide-react'
-import { contactGroups } from '../data/contacts.js'
+import { api } from '../api.js'
 import './Reports.css'
 import './Alerts.css'
 
@@ -8,6 +8,12 @@ const icons = { Phone, Users, ShieldAlert, Flame, HeartPulse }
 
 export default function ContactsPage() {
   const [copied, setCopied] = useState('')
+  const [groups, setGroups] = useState([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.get('/api/contacts').then(setGroups).catch((err) => setError(err.message))
+  }, [])
 
   const copy = async (phone) => {
     try {
@@ -23,10 +29,12 @@ export default function ContactsPage() {
     <div className="stack">
       <div className="demo-banner">
         <strong>Demonstration data.</strong> These names and numbers are made up and will not connect.
-        Replace them with your barangay's real contacts in <code>src/data/contacts.js</code>.
+        Replace them with your barangay's real contacts in the <code>emergency_contacts</code> table of the database.
       </div>
 
-      {contactGroups.map((g) => {
+      {error && <p className="note note--err">{error}</p>}
+
+      {groups.map((g) => {
         const Icon = icons[g.icon]
         return (
           <section className="card contact-group" key={g.title}>

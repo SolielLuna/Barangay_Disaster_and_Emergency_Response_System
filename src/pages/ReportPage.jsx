@@ -110,7 +110,7 @@ export default function ReportPage() {
     }
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const found = {}
     if (!type) found.type = 'Choose a hazard type.'
@@ -119,7 +119,8 @@ export default function ReportPage() {
     setErrors(found)
     if (Object.keys(found).length) return
 
-    const incident = addIncident({
+    try {
+    const incident = await addIncident({
       type,
       urgency,
       description: description.trim(),
@@ -130,6 +131,9 @@ export default function ReportPage() {
       place: landmark.trim() || `Pinned location (${pos[0].toFixed(4)}, ${pos[1].toFixed(4)})`,
     })
     setSubmitted(incident)
+    } catch (err) {
+      setErrors({ submit: err.message })
+    }
   }
 
   const reset = () => {
@@ -235,6 +239,7 @@ export default function ReportPage() {
           <input id="landmark" type="text" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Example: beside the covered court" />
         </div>
 
+        {errors.submit && <p className="note note--err">{errors.submit}</p>}
         <button type="submit" className="btn btn--danger">
           <Send size={18} /> Submit report
         </button>

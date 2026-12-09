@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Megaphone, Send, Trash2 } from 'lucide-react'
 import AlertBanner from '../components/AlertBanner.jsx'
 import { ALERT_LEVELS } from '../data/mockData.js'
@@ -24,10 +24,17 @@ export default function AlertsPage() {
   const [alsoPost, setAlsoPost] = useState(true)
   const [levelMsg, setLevelMsg] = useState({ text: '', error: false })
 
+  // When the saved alert loads or changes, show it in the form.
+  useEffect(() => {
+    setPickLevel(alert.level)
+    setNote(alert.note)
+    setForm((f) => ({ ...f, level: alert.level }))
+  }, [alert.issuedAt]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [form, setForm] = useState({ title: '', message: '', level: alert.level })
   const [bcMsg, setBcMsg] = useState({ text: '', error: false })
 
-  const updateLevel = () => {
+  const updateLevel = async () => {
     const levelChanged = pickLevel !== alert.level
     if (!levelChanged && note.trim() === alert.note) {
       setLevelMsg({ text: 'Nothing has changed yet.', error: true })
@@ -37,10 +44,11 @@ export default function AlertsPage() {
       const ok = window.confirm(`Change the alert level to ${pickLevel}? Every resident dashboard will show it (demo).`)
       if (!ok) return
     }
-    setAlertLevel({ level: pickLevel, note: note.trim() }, by)
+    try {
+    await setAlertLevel({ level: pickLevel, note: note.trim() }, by)
     if (levelChanged && alsoPost && canPublish) {
       const info = ALERT_LEVELS[pickLevel]
-      publishBroadcast(
+      await publishBroadcast(
         {
           title: `Alert level changed to ${pickLevel}`,
           message: note.trim() ? `${note.trim()} ${info.action}` : info.action,
@@ -50,19 +58,31 @@ export default function AlertsPage() {
       )
     }
     setLevelMsg({ text: 'Alert level updated.', error: false })
+    } catch (err) {
+      setLevelMsg({ text: err.message, error: true })
+    }
   }
 
-  const publish = (e) => {
+  const publish = async (e) => {
     e.preventDefault()
     if (form.title.trim().length < 3) return setBcMsg({ text: 'Enter a title (at least 3 characters).', error: true })
     if (form.message.trim().length < 10) return setBcMsg({ text: 'Write a message (at least 10 characters).', error: true })
-    publishBroadcast({ title: form.title.trim(), message: form.message.trim(), level: form.level }, by)
-    setForm({ title: '', message: '', level: alert.level })
-    setBcMsg({ text: 'Broadcast published.', error: false })
+    try {
+      await publishBroadcast({ title: form.title.trim(), message: form.message.trim(), level: form.level }, by)
+      setForm({ title: '', message: '', level: alert.level })
+      setBcMsg({ text: 'Broadcast published.', error: false })
+    } catch (err) {
+      setBcMsg({ text: err.message, error: true })
+    }
   }
 
-  const remove = (b) => {
-    if (window.confirm(`Delete the broadcast "${b.title}"?`)) deleteBroadcast(b.id)
+  const remove = async (b) => {
+    if (!window.confirm(`Delete the broadcast "${b.title}"?`)) return
+    try {
+      await deleteBroadcast(b.id)
+    } catch (err) {
+      setBcMsg({ text: err.message, error: true })
+    }
   }
 
   return (

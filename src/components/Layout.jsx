@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import { navItems, ALERT_LEVELS } from '../data/mockData.js'
 import { useAlerts } from '../context/AlertsContext.jsx'
+import { useIncidents } from '../context/IncidentsContext.jsx'
+import { useShelters } from '../context/SheltersContext.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { can, ROLE_LABELS } from '../auth/permissions.js'
 import '../pages/Auth.css'
@@ -16,7 +18,10 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const { user, logout } = useAuth()
-  const { alert } = useAlerts()
+  const { alert, error: alertError } = useAlerts()
+  const { error: incidentError } = useIncidents()
+  const { error: shelterError } = useShelters()
+  const apiError = incidentError || alertError || shelterError
   const level = ALERT_LEVELS[alert.level]
   const visibleNav = navItems.filter((n) => !n.perm || can(user.role, n.perm))
   const current = navItems.find((n) => n.to === location.pathname)
@@ -81,6 +86,7 @@ export default function Layout() {
         </header>
 
         <main className="content">
+          {apiError && <div className="api-error" role="alert">{apiError}</div>}
           <Outlet />
         </main>
       </div>
