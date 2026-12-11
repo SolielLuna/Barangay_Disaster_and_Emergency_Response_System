@@ -1,0 +1,94 @@
+# BantayBarangay: Business Rules and Final ERD
+
+System: BantayBarangay, a hazard reporting and emergency response system for **Brgy. Cotcot, Liloan, Cebu**.
+Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
+
+## 1. Business rules
+
+**Jurisdiction**
+- BR-01: The system serves exactly one barangay (Brgy. Cotcot, Liloan). The map cannot leave its limits.
+- BR-02: A report, evacuation center, or hazard zone must be located inside the barangay boundary.
+
+**Users and roles**
+- BR-03: There are four roles: Admin, Officer, Responder, Resident. Every user has exactly one role.
+- BR-04: A user signs in with a unique email and a password. Passwords are stored hashed, never as plain text.
+- BR-05: What a role can do is stored in the database (permissions linked to roles). The server checks it on every request.
+- BR-06: Only an Admin adds users, changes roles, and deletes users. An Admin cannot change or delete their own account, and the last Admin cannot be removed.
+- BR-07: A Responder account can be linked to one responder profile.
+
+**Hazard reports (main table: incidents)**
+- BR-08: Residents (and Admins) create reports. A report needs a hazard type, a location, and a description of at least 10 characters. Urgency is Low, Medium, High, or Critical. A photo and a landmark are optional.
+- BR-09: Each report gets a unique reference number `BB-YEAR-NNNN` and starts as "Reported".
+- BR-10: A resident may edit or delete their own report only while it is still "Reported". An Officer may edit any report that is not Resolved. Only an Admin may delete any report.
+- BR-11: A Resident sees only their own reports. A Responder sees only the incidents assigned to them. Officers and Admins see all.
+
+**Incident lifecycle and responders**
+- BR-12: Statuses go in order: Reported, Verified, Assigned, En Route, On Scene, Resolved. They never go backward.
+- BR-13: Only an Officer or Admin verifies a report and assigns a responder (to a Verified report, using an available responder).
+- BR-14: The assigned responder, an Officer, or an Admin dispatches the responder. A responder works on at most one unresolved incident at a time.
+- BR-15: When dispatched, the system gets a road route from the responder's position to the incident. The responder moves along that route (simulated) and the status changes to On Scene on arrival.
+- BR-16: Resolving an incident makes the responder available and sends them back to base along a road route.
+- BR-17: Every status change is stored with its time (the timeline).
+- BR-18: A responder can switch between available and off duty only while not working on an incident.
+
+**Map data**
+- BR-19: A hazard zone has a name, hazard type, severity (Low, Medium, High), a center, and a radius. Officers and Admins manage them.
+- BR-20: An evacuation center has a name, address, location, capacity (at least 1) and occupancy (0 up to the capacity). Only Admins change them.
+- BR-21: The center status is calculated: below 80% is Available, 80% to 99% is Nearly Full, 100% is Full.
+
+**Alerts, broadcasts, contacts**
+- BR-22: There is always one current alert level (GREEN, YELLOW, ORANGE, RED): the newest alert update. Officers and Admins change it.
+- BR-23: Officers and Admins publish broadcasts (title 3+ characters, message 10+ characters). Only Admins delete them.
+- BR-24: Emergency contacts are grouped in categories. Only Admins add, edit, or delete them. Everyone can view them.
+
+## 2. Entities (18 tables)
+
+| Entity | Primary key | Foreign keys | Main attributes |
+|---|---|---|---|
+| BARANGAY | barangay_id | none | name, municipality, province, center, limits (min/max lat/lng), boundary_geojson |
+| ROLES | role_id | none | role_name (unique) |
+| PERMISSIONS | permission_id | none | permission_key (unique), label |
+| ROLE_PERMISSIONS | role_id + permission_id | role_id, permission_id | links roles to permissions |
+| USERS | user_id | role_id | full_name, email (unique), password_hash, created_at |
+| RESPONDERS | responder_id | user_id (optional, unique) | name, unit_type, is_available, home and last position |
+| RESPONDER_ROUTES | responder_id | responder_id, incident_id (optional) | purpose, path_json, distance_m, duration_s, progress_m |
+| HAZARD_TYPES | hazard_type_id | none | name (unique) |
+| INCIDENT_STATUSES | status_id | none | name (unique), sort_order |
+| **INCIDENTS** (main) | incident_id | reported_by, hazard_type_id, current_status_id, assigned_responder_id (optional) | reference_no (unique), description, urgency, latitude, longitude, location_note, photo_path, created_at, updated_at |
+| INCIDENT_STATUS_HISTORY | history_id | incident_id, status_id, changed_by (optional) | changed_at |
+| HAZARD_ZONES | zone_id | hazard_type_id, created_by (optional) | name, severity, center, radius_m |
+| EVACUATION_CENTERS | center_id | none | name, address, latitude, longitude, capacity, occupancy, updated_at |
+| ALERT_LEVELS | level_id | none | code (unique), title, action_text, color_hex |
+| ALERT_UPDATES | alert_id | level_id, issued_by | note, issued_at |
+| BROADCASTS | broadcast_id | level_id, author_id | title, message, created_at |
+| CONTACT_CATEGORIES | category_id | none | name (unique), icon, sort_order |
+| EMERGENCY_CONTACTS | contact_id | category_id | name, role_title, phone, is_hotline |
+
+Not stored because they are calculated: evacuation center status (BR-21), the current alert level (newest ALERT_UPDATES row), the progress and ETA of a responder (from the route), and who can see which incident (BR-11).
+
+## 3. Relationships
+
+| Relationship | Type | Rule |
+|---|---|---|
+| ROLES to USERS | one to many | BR-03 |
+| ROLES to PERMISSIONS | many to many through ROLE_PERMISSIONS | BR-05 |
+| USERS to RESPONDERS | one to zero-or-one | BR-07 |
+| USERS to INCIDENTS (reports) | one to many | BR-08 |
+| HAZARD_TYPES to INCIDENTS | one to many | BR-08 |
+| HAZARD_TYPES to HAZARD_ZONES | one to many | BR-19 |
+| INCIDENT_STATUSES to INCIDENTS (current) | one to many | BR-12 |
+| INCIDENTS to INCIDENT_STATUS_HISTORY | one to many | BR-17 |
+| INCIDENT_STATUSES to INCIDENT_STATUS_HISTORY | one to many | BR-17 |
+| USERS to INCIDENT_STATUS_HISTORY (changes) | one to many | BR-17 |
+| RESPONDERS to INCIDENTS (assigned) | one to many over time | BR-14 |
+| RESPONDERS to RESPONDER_ROUTES | one to zero-or-one | BR-15, BR-16 |
+| INCIDENTS to RESPONDER_ROUTES | one to zero-or-many | BR-15 |
+| ALERT_LEVELS to ALERT_UPDATES, BROADCASTS | one to many | BR-22, BR-23 |
+| USERS to ALERT_UPDATES, BROADCASTS, HAZARD_ZONES | one to many | BR-19, 22, 23 |
+| CONTACT_CATEGORIES to EMERGENCY_CONTACTS | one to many | BR-24 |
+
+BARANGAY and EVACUATION_CENTERS have no foreign keys: BARANGAY holds the limits that every location is checked against, and EVACUATION_CENTERS is read on its own.
+
+## 4. ERD diagram (Mermaid)
+
+https://mermaid.live 
