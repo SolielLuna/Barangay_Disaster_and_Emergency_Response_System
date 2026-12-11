@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # BDRS
 
 **BDRS** (Barangay Disaster and Emergency Response System)
@@ -150,3 +151,30 @@ Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 
 - Emergency numbers marked "Not yet added" must be filled in by an Admin with the barangay's real numbers.
 - There are no SMS or push notifications.
 - Before real use: a strong `JWT_SECRET`, a dedicated MySQL user (not `root`), and HTTPS.
+=======
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Barangay Disaster_and_Emergency_Response_System
+## Group Members
+
+- Durango, Gerald G.
+- Pulgo, Dwayne Wade
+- Quirol, John Woodrow
+- Lucero, Hannah
+- Dionaldo, Maxene Grace
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876

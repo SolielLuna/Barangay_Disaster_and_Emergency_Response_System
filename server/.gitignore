@@ -1,3 +1,7 @@
 node_modules
 .env
+<<<<<<< HEAD
 uploads
+=======
+uploads
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876

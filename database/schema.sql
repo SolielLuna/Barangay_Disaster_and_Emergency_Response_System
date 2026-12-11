@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 -- =====================================================================
 -- BDRS database (MySQL 8) for Brgy. Cotcot, Liloan, Cebu
 -- Creates the database, the tables, and the starting data.
@@ -38,11 +39,33 @@ CREATE TABLE barangay (
   boundary_geojson  LONGTEXT NULL
 );
 
+=======
+-- BantayBarangay database (MySQL 8). Run this file once to create the tables.
+-- WARNING: it drops and recreates every table, so any existing data is erased.
+-- Run it with:   mysql -u root -p < database/schema.sql
+
+CREATE DATABASE IF NOT EXISTS bantaybarangay
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bantaybarangay;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS role_permissions, permissions, emergency_contacts, contact_categories,
+  broadcasts, alert_updates, alert_levels, evacuation_centers, hazard_zones,
+  incident_status_history, incidents, incident_statuses, hazard_types,
+  responders, users, roles;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- BR-01: four roles, one per user
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE roles (
   role_id    INT PRIMARY KEY AUTO_INCREMENT,
   role_name  VARCHAR(20) NOT NULL UNIQUE
 );
 
+<<<<<<< HEAD
+=======
+-- BR-03: permissions and which role has which
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE permissions (
   permission_id   INT PRIMARY KEY AUTO_INCREMENT,
   permission_key  VARCHAR(40) NOT NULL UNIQUE,
@@ -57,7 +80,11 @@ CREATE TABLE role_permissions (
   FOREIGN KEY (permission_id) REFERENCES permissions(permission_id) ON DELETE CASCADE
 );
 
+<<<<<<< HEAD
 -- Passwords are stored hashed (scrypt), never as plain text.
+=======
+-- BR-01, 02, 04: accounts (passwords are stored hashed, never as plain text)
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE users (
   user_id        INT PRIMARY KEY AUTO_INCREMENT,
   role_id        INT NOT NULL,
@@ -68,6 +95,10 @@ CREATE TABLE users (
   FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
 
+<<<<<<< HEAD
+=======
+-- BR-05, 16 to 21: responder profiles and positions
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE responders (
   responder_id      INT PRIMARY KEY AUTO_INCREMENT,
   user_id           INT NULL UNIQUE,
@@ -82,18 +113,30 @@ CREATE TABLE responders (
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
 );
 
+<<<<<<< HEAD
+=======
+-- BR-07, 22: the six hazard categories
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE hazard_types (
   hazard_type_id  INT PRIMARY KEY AUTO_INCREMENT,
   name            VARCHAR(30) NOT NULL UNIQUE
 );
 
+<<<<<<< HEAD
+=======
+-- BR-12: the six statuses, in order
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE incident_statuses (
   status_id   INT PRIMARY KEY AUTO_INCREMENT,
   name        VARCHAR(20) NOT NULL UNIQUE,
   sort_order  INT NOT NULL
 );
 
+<<<<<<< HEAD
 -- MAIN TABLE: hazard reports (full CRUD in the API)
+=======
+-- BR-06 to 11, 14, 16: hazard reports
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE incidents (
   incident_id            INT PRIMARY KEY AUTO_INCREMENT,
   reference_no           VARCHAR(15) NULL UNIQUE,
@@ -118,7 +161,11 @@ CREATE TABLE incidents (
   INDEX idx_incidents_status (current_status_id)
 );
 
+<<<<<<< HEAD
 -- Every status change with its time (feeds the progress timeline)
+=======
+-- BR-18: every status change, with its time (feeds the timeline)
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE incident_status_history (
   history_id   INT PRIMARY KEY AUTO_INCREMENT,
   incident_id  INT NOT NULL,
@@ -131,6 +178,7 @@ CREATE TABLE incident_status_history (
   INDEX idx_history_incident (incident_id)
 );
 
+<<<<<<< HEAD
 -- The road route a responder is following right now (one per responder).
 -- path_json is a list of [lat, lng] points taken from a real road-routing service.
 CREATE TABLE responder_routes (
@@ -146,6 +194,9 @@ CREATE TABLE responder_routes (
   FOREIGN KEY (incident_id) REFERENCES incidents(incident_id) ON DELETE CASCADE
 );
 
+=======
+-- BR-22: colored hazard areas on the map
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE hazard_zones (
   zone_id           INT PRIMARY KEY AUTO_INCREMENT,
   name              VARCHAR(80) NOT NULL,
@@ -154,12 +205,19 @@ CREATE TABLE hazard_zones (
   center_latitude   DECIMAL(9,6) NOT NULL,
   center_longitude  DECIMAL(9,6) NOT NULL,
   radius_m          INT NOT NULL,
+<<<<<<< HEAD
   created_by        INT NULL,
   FOREIGN KEY (hazard_type_id) REFERENCES hazard_types(hazard_type_id),
   FOREIGN KEY (created_by) REFERENCES users(user_id) ON DELETE SET NULL
 );
 
 -- Status (Available / Nearly Full / Full) is calculated from occupancy and capacity.
+=======
+  FOREIGN KEY (hazard_type_id) REFERENCES hazard_types(hazard_type_id)
+);
+
+-- BR-23 to 25: evacuation centers (status is calculated from occupancy and capacity)
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE evacuation_centers (
   center_id   INT PRIMARY KEY AUTO_INCREMENT,
   name        VARCHAR(100) NOT NULL,
@@ -173,6 +231,10 @@ CREATE TABLE evacuation_centers (
   CONSTRAINT chk_occupancy CHECK (occupancy >= 0 AND occupancy <= capacity)
 );
 
+<<<<<<< HEAD
+=======
+-- BR-27: the four alert levels
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE alert_levels (
   level_id     INT PRIMARY KEY AUTO_INCREMENT,
   code         VARCHAR(10) NOT NULL UNIQUE,
@@ -181,7 +243,11 @@ CREATE TABLE alert_levels (
   color_hex    CHAR(7) NOT NULL
 );
 
+<<<<<<< HEAD
 -- The newest row is the current alert level.
+=======
+-- BR-27, 28: each change of the alert level (the newest row is the current alert)
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE alert_updates (
   alert_id   INT PRIMARY KEY AUTO_INCREMENT,
   level_id   INT NOT NULL,
@@ -192,6 +258,10 @@ CREATE TABLE alert_updates (
   FOREIGN KEY (issued_by) REFERENCES users(user_id)
 );
 
+<<<<<<< HEAD
+=======
+-- BR-29, 30: emergency announcements
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE broadcasts (
   broadcast_id  INT PRIMARY KEY AUTO_INCREMENT,
   level_id      INT NOT NULL,
@@ -203,6 +273,10 @@ CREATE TABLE broadcasts (
   FOREIGN KEY (author_id) REFERENCES users(user_id)
 );
 
+<<<<<<< HEAD
+=======
+-- BR-31: emergency contacts directory (icon and sort_order are for display only)
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
 CREATE TABLE contact_categories (
   category_id  INT PRIMARY KEY AUTO_INCREMENT,
   name         VARCHAR(40) NOT NULL UNIQUE,
@@ -219,6 +293,7 @@ CREATE TABLE emergency_contacts (
   is_hotline   TINYINT(1) NOT NULL DEFAULT 0,
   FOREIGN KEY (category_id) REFERENCES contact_categories(category_id)
 );
+<<<<<<< HEAD
 
 -- ---------------------------------------------------------------------
 -- STARTING DATA
@@ -359,3 +434,5 @@ INSERT INTO emergency_contacts (category_id, name, role_title, phone, is_hotline
   (4, 'Liloan Fire Station (BFP)', 'Fires and rescue', 'Not yet added', 0),
   (5, 'Liloan Rural Health Unit', 'Medical help and first aid', 'Not yet added', 0),
   (5, 'Ambulance Service', 'Patient transport', 'Not yet added', 0);
+=======
+>>>>>>> 4c181282227b9a84c35564563b754c81cd92a876

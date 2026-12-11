@@ -1,0 +1,28 @@
+.alert-hero--red { animation: alert-pulse 2s ease-in-out infinite; }
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 40, 57, .5); }
+  50% { box-shadow: 0 0 0 10px rgba(214, 40, 57, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .alert-hero--red { animation: none; } }
+
+.level-pick { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+@media (min-width: 560px) { .level-pick { grid-template-columns: 1fr 1fr; } }
+.lvl { text-align: left; background: #fff; border: 1px solid var(--line); border-left-width: 6px; border-radius: 8px; padding: 10px 12px; }
+.lvl strong { display: block; }
+.lvl small { color: var(--muted); }
+.lvl--on { box-shadow: 0 0 0 2px var(--navy); }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0 14px; }
+.check-row input { width: 17px; height: 17px; accent-color: var(--navy); }
+.bc-meta { color: var(--muted); font-size: 12px; }
+.bc-del { background: none; border: 0; color: var(--red); font-weight: 600; font-size: 13px; padding: 2px 6px; }
+
+.demo-banner { background: #fff7e0; border: 1px solid #f0d98a; color: #5c4600; border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.contact-group h3 { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 16px; margin-bottom: 12px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.contact { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.contact--hotline { border-color: var(--red); background: #fff5f6; }
+.contact h4 { font-size: 15px; }
+.contact small { color: var(--muted); }
+.contact .num { font-family: Consolas, 'Courier New', monospace; font-size: 18px; font-weight: 700; color: var(--navy); }
+.contact .row { margin-top: 4px; }
+.demo-tag { font-size: 11px; font-weight: 700; color: #5c4600; background: #fff0c2; border-radius: 99px; padding: 2px 8px; width: fit-content; }
