@@ -1,5 +1,4 @@
 {
-<<<<<<< HEAD
   "name": "bdrs-server",
   "version": "2.0.0",
   "private": true,
@@ -9,27 +8,10 @@
     "dev": "node --watch src/index.js"
   },
   "dependencies": {
-=======
-  "name": "bantaybarangay-server",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js",
-    "seed": "node seed.js"
-  },
-  "dependencies": {
-    "bcryptjs": "^2.4.3",
->>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.9.7"
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 4c181282227b9a84c35564563b754c81cd92a876
