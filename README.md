@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # BDRS
 
 **BDRS** (Barangay Disaster and Emergency Response System)
@@ -14,6 +13,7 @@ Residents report hazards with their location. Barangay officers verify the repor
 - **Hazard reporting:** a resident reports a flood, fire, landslide, earthquake, road accident, or other hazard with a description, urgency, photo, and location (device GPS or a tap on the map). Only locations inside Brgy. Cotcot are accepted.
 - **Evacuation map:** an OpenStreetMap map locked to the barangay boundary. It shows hazard zones by severity, evacuation centers with capacity and Available / Nearly Full / Full status, reported incidents, responders, and walking routes that follow real roads.
 - **Live incident tracking:** every report moves through Reported, Verified, Assigned, En Route, On Scene, Resolved. The responder travels along a real road route and the status updates on arrival.
+- **Register and sign in:** residents create their own account on the Register page (it is always a Resident account). Officers, Responders, and Admins are created by an Admin.
 - **Role-based access:** Admin, Officer, Responder, and Resident each see and do different things. The server checks permissions on every request.
 - **Alerts and broadcasts:** four alert levels (GREEN, YELLOW, ORANGE, RED), announcements, and an emergency contacts directory.
 - **Management screens:** Admins and Officers manage evacuation centers, hazard zones, contacts, and users.
@@ -116,7 +116,7 @@ bdrs/
 
 | Area | Endpoints |
 |---|---|
-| Login | `POST /api/auth/login`, `GET /api/auth/me` |
+| Login and register | `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me` |
 | Incidents (main table) | `GET /api/incidents`, `GET /api/incidents/:ref`, `POST /api/incidents`, `PUT /api/incidents/:ref`, `DELETE /api/incidents/:ref` |
 | Incident steps | `POST /api/incidents/:ref/verify`, `/assign`, `/dispatch`, `/on-scene`, `/resolve`, `GET /api/incidents/:ref/route` |
 | Responders | `GET /api/responders`, `PATCH /api/responders/:id/availability`, `GET/PUT /api/simulation` |
@@ -124,7 +124,7 @@ bdrs/
 | Alerts | `GET /api/alert`, `POST /api/alert`, `GET /api/alert-levels`, broadcasts (`GET`, `POST`, `DELETE`) |
 | Contacts and users | contacts (`GET`, `POST`, `PUT`, `DELETE`), users (`GET`, `POST`, `PATCH`, `DELETE`), `GET /api/permissions` |
 
-Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 401, 403, 404, 409, 503, 500.
+Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 401, 403, 404, 409, 429, 503, 500.
 
 ## Course requirements checklist
 
@@ -151,30 +151,3 @@ Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 
 - Emergency numbers marked "Not yet added" must be filled in by an Admin with the barangay's real numbers.
 - There are no SMS or push notifications.
 - Before real use: a strong `JWT_SECRET`, a dedicated MySQL user (not `root`), and HTTPS.
-=======
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-
-## Barangay Disaster_and_Emergency_Response_System
-## Group Members
-
-- Durango, Gerald G.
-- Pulgo, Dwayne Wade
-- Quirol, John Woodrow
-- Lucero, Hannah
-- Dionaldo, Maxene Grace
->>>>>>> 4c181282227b9a84c35564563b754c81cd92a876

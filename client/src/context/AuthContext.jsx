@@ -51,6 +51,18 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Creates a Resident account and signs in.
+  const register = async (name, email, password) => {
+    try {
+      const data = await api.post('/api/auth/register', { name, email, password })
+      setToken(data.token)
+      setUser(data.user)
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err.message }
+    }
+  }
+
   const logout = () => {
     setToken(null)
     setUser(null)
@@ -71,7 +83,7 @@ export function AuthProvider({ children }) {
   const removeAccount = (id) => run(() => api.del(`/api/users/${id}`))
 
   return (
-    <AuthContext.Provider value={{ user, loading, can, accounts, login, logout, addAccount, updateAccount, removeAccount }}>
+    <AuthContext.Provider value={{ user, loading, can, accounts, login, register, logout, addAccount, updateAccount, removeAccount }}>
       {children}
     </AuthContext.Provider>
   )

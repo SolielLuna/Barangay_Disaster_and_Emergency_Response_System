@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ShieldCheck, LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useBarangay } from '../context/BarangayContext.jsx'
@@ -55,6 +55,10 @@ export default function LoginPage() {
           </FormField>
           <button className="btn" type="submit" disabled={busy}><LogIn size={18} /> {busy ? 'Signing in...' : 'Sign in'}</button>
         </form>
+
+        <p className="note" style={{ margin: 0, textAlign: 'center' }}>
+          New resident? <Link to="/register">Create an account</Link>
+        </p>
 
         <div>
           <p className="note" style={{ marginTop: 0 }}>Demo accounts for the presentation:</p>

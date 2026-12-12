@@ -63,8 +63,8 @@ git commit -m "feat(client): add shared components and layout"
 git add client/src/components/map
 git commit -m "feat(client): add barangay map and location picker"
 
-git add client/src/pages/LoginPage.jsx client/src/pages/DashboardPage.jsx client/src/components/alerts
-git commit -m "feat(client): add login and dashboard"
+git add client/src/pages/LoginPage.jsx client/src/pages/RegisterPage.jsx client/src/pages/DashboardPage.jsx client/src/components/alerts
+git commit -m "feat(client): add login, register, and dashboard"
 
 git add client/src/components/incidents client/src/pages/ReportPage.jsx client/src/pages/EditIncidentPage.jsx client/src/pages/IncidentsPage.jsx
 git commit -m "feat(client): add report, edit, search, and delete for incidents"

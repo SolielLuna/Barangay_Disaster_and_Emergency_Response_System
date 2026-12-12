@@ -1,7 +1,34 @@
-# BantayBarangay: Business Rules and Final ERD
+# BDRS: Business Rules and Final ERD
 
-System: BantayBarangay, a hazard reporting and emergency response system for **Brgy. Cotcot, Liloan, Cebu**.
+System: BDRS, a hazard reporting and emergency response system for **Brgy. Cotcot, Liloan, Cebu**.
 Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
+
+## Figure 1.1 Entity Relationship Diagram of BDRS
+
+![Entity Relationship Diagram of BDRS](ERD.png)
+
+*Figure 1.1  Entity Relationship Diagram of BDRS (Brgy. Cotcot, Liloan). The editable vector version is `ERD.svg`.*
+
+**Relationships:**
+
+- One **role** can be given to many **users**.
+- Roles and **permissions** are linked through **role_permissions** (many-to-many).
+- One **user** (a responder account) can have one **responder** profile.
+- One **user** (a resident) can report many **incidents**.
+- One **hazard type** can classify many **incidents** and many **hazard zones**.
+- One **user** (an officer or admin) can create many **hazard zones**.
+- One **incident status** can be the current status of many **incidents**.
+- One **incident** has many **incident_status_history** rows, each recording one **status** and the **user** who changed it.
+- One **responder** can be assigned to many **incidents** over time, but works on only one unresolved incident at a time.
+- One **responder** follows at most one **responder_route** at a time, and one **incident** can have many routes (the trip to it, and later the trip back).
+- One **alert level** can be used by many **alert_updates** and many **broadcasts**.
+- One **user** (an officer or admin) can issue many **alert_updates** and write many **broadcasts**.
+- One **contact category** can group many **emergency_contacts**.
+- **barangay** and **evacuation_centers** have no foreign keys: the barangay row holds the limits that every location is checked against, and evacuation centers are read on their own.
+
+---
+
+A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`). The Mermaid code in section 4 draws the same diagram.
 
 ## 1. Business rules
 
@@ -15,10 +42,11 @@ Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
 - BR-05: What a role can do is stored in the database (permissions linked to roles). The server checks it on every request.
 - BR-06: Only an Admin adds users, changes roles, and deletes users. An Admin cannot change or delete their own account, and the last Admin cannot be removed.
 - BR-07: A Responder account can be linked to one responder profile.
+- BR-25: Anyone can register an account from the Register page. A self-registered account is always a Resident. The role is decided by the server, never by the person registering. Officer, Responder, and Admin accounts are created or promoted by an Admin on the Users page.
 
 **Hazard reports (main table: incidents)**
 - BR-08: Residents (and Admins) create reports. A report needs a hazard type, a location, and a description of at least 10 characters. Urgency is Low, Medium, High, or Critical. A photo and a landmark are optional.
-- BR-09: Each report gets a unique reference number `BB-YEAR-NNNN` and starts as "Reported".
+- BR-09: Each report gets a unique reference number `BDRS-YEAR-NNNN` and starts as "Reported".
 - BR-10: A resident may edit or delete their own report only while it is still "Reported". An Officer may edit any report that is not Resolved. Only an Admin may delete any report.
 - BR-11: A Resident sees only their own reports. A Responder sees only the incidents assigned to them. Officers and Admins see all.
 
@@ -88,7 +116,3 @@ Not stored because they are calculated: evacuation center status (BR-21), the cu
 | CONTACT_CATEGORIES to EMERGENCY_CONTACTS | one to many | BR-24 |
 
 BARANGAY and EVACUATION_CENTERS have no foreign keys: BARANGAY holds the limits that every location is checked against, and EVACUATION_CENTERS is read on its own.
-
-## 4. ERD diagram (Mermaid)
-
-https://mermaid.live 
